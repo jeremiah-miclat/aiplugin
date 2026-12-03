@@ -46,6 +46,11 @@ posted to a Discord channel via a webhook URL you provide. This is off by defaul
 key, is a credential you supply and control — treat a webhook URL with the same care (don't share
 it, rotate it if it leaks).
 
+**Update check.** At startup and every 12 hours the plugin/mod sends a plain GET request to GitHub's
+public API (`api.github.com/repos/jeremiah-miclat/aiplugin/releases/latest`) to see whether a
+newer version is out. The request carries no server, player or config data. Turn it off with
+`checkForUpdates: false` in `config.yml`.
+
 No player data leaves your server other than the chat text needed to generate a reply, sent
 directly to the AI provider you configured.
 
@@ -68,6 +73,9 @@ directly to the AI provider you configured.
   a plain incoming webhook. Off by default; no bridge plugin required.
 - **In-game admin commands** — view and change most settings from chat (`/aicompanion config`,
   `get`, `set`, `models`) with no restart needed, or just `reload` after a manual file edit.
+- **Update notifications** — at startup and every 12 hours it checks for a newer AI Companion
+  release and, if there is one, logs it to the console and tells ops privately when they join.
+  Turn off with `checkForUpdates: false`.
 - **Crash-safe state persistence** — cooldowns and conversation memory survive restarts.
 
 ## Supported platforms
@@ -75,9 +83,9 @@ directly to the AI provider you configured.
 | Platform | Minecraft versions |
 |---|---|
 | **Paper** | one jar, forward-compatible from 1.21.11 through the 26.x line |
-| **Fabric** | 1.21.11, 26.1, 26.2 |
-| **Forge** | 1.21.11, 26.1, 26.2 |
-| **NeoForge** | 1.21.11, 26.1, 26.2 |
+| **Fabric** | 1.21.11, 26.1, 26.2, 26.3 |
+| **Forge** | 1.21.11, 26.1, 26.2, 26.3 |
+| **NeoForge** | 1.21.11, 26.1, 26.2, 26.3 |
 
 Every platform uses the exact same `config.yml` shape and keys — copy one platform's config to
 another and it just works.
@@ -108,7 +116,7 @@ platforms.
 | Forge | `mods/` | `config/aicompanion/config.yml`, `server-info.md`, `kb/` |
 | NeoForge | `mods/` | `config/aicompanion/config.yml`, `server-info.md`, `kb/` |
 
-Pick the jar matching your loader **and** Minecraft version (1.21.11, 26.1, or 26.2 — Paper ships
+Pick the jar matching your loader **and** Minecraft version (1.21.11, 26.1, 26.2, or 26.3 — Paper ships
 one jar that covers all of them). Start the server once to generate the files above, then it won't
 answer anything useful until you fill in two of them: an API key, and your own server info.
 
@@ -130,9 +138,9 @@ ai:
   apiKey: "..."                   # your own free-tier key — never share one across installs
   baseUrl: "https://api.groq.com/openai/v1"
   models:
-    - "groq/compound"
     - "openai/gpt-oss-120b"
     - "openai/gpt-oss-20b"
+    - "qwen/qwen3.8-27b"
 ```
 
 (The config also supports OpenRouter and Anthropic as alternate providers if you'd rather use
@@ -188,6 +196,7 @@ message instead of letting a promised-but-undelivered item slip through.
 | `askCooldownSeconds` | per-player pacing independent of `batchWindowMs` |
 | `maxAskSubparts` | how many distinct requests one message can resolve at once |
 | `broadcastReplies` | `true` = bot replies go to server-wide chat; `false` = console log only |
+| `checkForUpdates` | `true` (default) = check for a newer AI Companion release at startup and every 12h; log it and tell ops on join. `false` = never check |
 
 Every key in this table (and item-giving's, above) can also be changed from chat — see
 "Admin commands" below.
@@ -265,9 +274,9 @@ So: create a free Groq account, don't add a payment method to it, and use only t
      apiKey: "gsk_...paste your key here..."
      baseUrl: "https://api.groq.com/openai/v1"
      models:
-       - "groq/compound"
        - "openai/gpt-oss-120b"
        - "openai/gpt-oss-20b"
+       - "qwen/qwen3.8-27b"
    ```
    (Groq's exact model lineup changes over time — check
    [console.groq.com/docs/models](https://console.groq.com/docs/models) for the current list if

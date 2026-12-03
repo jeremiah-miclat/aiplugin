@@ -67,6 +67,11 @@ itemGiving:
 # false, lines only go to the console log.
 broadcastReplies: true
 
+# Once at startup and every 12 hours, check GitHub for a newer AI Companion release. If there is
+# one, it's logged to the console and shown to admins (ops) when they join. Only the public
+# release info is fetched - nothing about your server is sent. Set false to turn it off.
+checkForUpdates: true
+
 ai:
   # Which AI backend to talk to:
   #   "openrouter"        — one key, access to models from virtually every provider (Anthropic,
@@ -96,15 +101,14 @@ ai:
 
   # Model ids to try, in order, round-robining which one starts first across calls, falling
   # through to the next on failure/rate-limit — same mechanism regardless of provider, just use
-  # whatever ids your provider expects. The defaults below are Groq's current free-tier chat
-  # models; if you switch provider, replace this list with model ids that provider actually
-  # understands (see SETUP.md for examples per provider).
+  # whatever ids your provider expects. The defaults below are Groq's free-tier chat models as of
+  # December 2026 (groq/compound, groq/compound-mini and qwen/qwen3.6-27b were shut down by Groq
+  # in September 2026 and are skipped automatically if still listed here). If you switch
+  # provider, replace this list with model ids that provider actually understands (see SETUP.md
+  # for examples per provider). Current Groq list: https://console.groq.com/docs/models
   models:
-    - "groq/compound"
-    - "groq/compound-mini"
     - "openai/gpt-oss-120b"
     - "openai/gpt-oss-20b"
-    - "qwen/qwen3.6-27b"
     - "qwen/qwen3.8-27b"
 
 # Optional: mirror every bot chat line (join greetings, "!ai" replies) into a Discord channel via

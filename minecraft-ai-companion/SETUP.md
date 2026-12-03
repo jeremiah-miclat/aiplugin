@@ -43,7 +43,7 @@ part that changes per provider; `apiKey`/`models` still need to match whichever 
 
 | Provider | Free tier, no card | Get a key | `baseUrl` | Example `models` |
 |---|---|---|---|---|
-| **Groq** (shipped default) | Yes | https://console.groq.com/keys | `https://api.groq.com/openai/v1` | `"groq/compound"`, `"openai/gpt-oss-120b"`, `"openai/gpt-oss-20b"`, `"qwen/qwen3.6-27b"` |
+| **Groq** (shipped default) | Yes | https://console.groq.com/keys | `https://api.groq.com/openai/v1` | `"openai/gpt-oss-120b"`, `"openai/gpt-oss-20b"`, `"qwen/qwen3.8-27b"` |
 | OpenAI | Trial credit only, then paid | https://platform.openai.com/api-keys | `https://api.openai.com/v1` | `"gpt-4o-mini"` |
 | Local Ollama | Yes (your own hardware) | — no key needed, `apiKey` can be any non-empty string | `http://localhost:11434/v1` | whatever you've pulled, e.g. `"llama3.1"` |
 
@@ -122,6 +122,7 @@ never to offer one, and if it ever ignores that, the plugin overrides its reply 
 | `askCooldownSeconds` | per-player pacing independent of `batchWindowMs` — see the comment in config.yml |
 | `maxAskSubparts` | how many distinct requests one message can resolve at once |
 | `broadcastReplies` | `true` = bot replies go to server-wide chat; `false` = console log only |
+| `checkForUpdates` | `true` (default) = check for a newer AI Companion release at startup and every 12h; log it and tell ops on join. `false` = never check |
 
 ## 6. Mirror chat to Discord (optional)
 

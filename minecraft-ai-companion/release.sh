@@ -51,7 +51,9 @@ build_module() {
     version="$(cd "$module_dir" && "$mvn_cmd" -q -B help:evaluate -Dexpression=project.version -DforceStdout)"
     # The shade plugin leaves 3 jars in target/: the real shaded one (plain "<artifact>-<version>.jar"),
     # a duplicate "-shaded.jar", and the pre-shade "original-*.jar" — only the first ships.
-    for candidate in "$module_dir"/target/*.jar; do
+    # Only this build's version - target/ can still hold an older version's jar from a previous
+    # release (it isn't cleaned between builds), and a plain *.jar glob would pick that up first.
+    for candidate in "$module_dir"/target/*-"$version".jar; do
       [ -e "$candidate" ] || continue
       case "$(basename "$candidate")" in
         original-*|*-shaded.jar) continue ;;
@@ -75,7 +77,7 @@ build_module() {
     fi
     # Loom leaves the real remapped jar plus a "-sources.jar" (and sometimes a "-dev.jar"
     # intermediate) in build/libs/ — only the plain "<name>-<version>.jar" ships.
-    for candidate in "$module_dir"/build/libs/*.jar; do
+    for candidate in "$module_dir"/build/libs/*-"$version".jar; do
       [ -e "$candidate" ] || continue
       case "$(basename "$candidate")" in
         *-sources.jar|*-dev.jar) continue ;;

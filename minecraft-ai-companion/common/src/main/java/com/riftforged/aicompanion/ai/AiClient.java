@@ -10,7 +10,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -59,7 +61,7 @@ public final class AiClient {
                 yield trimmed + "/chat/completions";
             }
         };
-        this.models = models;
+        this.models = dropRetiredModels(logger, provider, this.endpoint, models);
         this.httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
             .build();
@@ -68,6 +70,49 @@ public final class AiClient {
             t.setDaemon(true);
             return t;
         });
+    }
+
+    /**
+     * Groq model ids that earlier versions of this mod shipped as defaults (or that Groq listed as
+     * free-tier chat models) and that Groq has since shut down — every request to them now
+     * errors. config.yml is never overwritten on upgrade, so existing installs still carry them;
+     * skipping them here saves a guaranteed-failing request per call. Source:
+     * https://console.groq.com/docs/deprecations
+     */
+    private static final Set<String> RETIRED_GROQ_MODELS = Set.of(
+        "groq/compound",               // decommissioned 2026-09-21
+        "groq/compound-mini",          // decommissioned 2026-09-21
+        "qwen/qwen3.6-27b",            // shut down 2026-09-14 -> qwen/qwen3.8-27b
+        "qwen/qwen3-32b",              // shut down 2026-07-17
+        "meta-llama/llama-4-scout-17b-16e-instruct", // shut down 2026-07-17
+        "llama-3.1-8b-instant",        // shut down 2026-08-16 (free/developer tiers)
+        "llama-3.3-70b-versatile"      // shut down 2026-08-16 (free/developer tiers)
+    );
+
+    /** The current Groq free-tier chat models — used only if every configured model was retired. */
+    private static final List<String> CURRENT_GROQ_DEFAULTS = List.of(
+        "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b");
+
+    private static List<String> dropRetiredModels(Logger logger, AiProvider provider, String endpoint, List<String> models) {
+        if (provider != AiProvider.OPENAI_COMPATIBLE || endpoint == null || !endpoint.contains("api.groq.com")) {
+            return models;
+        }
+        List<String> kept = new ArrayList<>();
+        for (String model : models) {
+            if (RETIRED_GROQ_MODELS.contains(model.trim().toLowerCase())) {
+                logger.warning("[ai-companion] skipping \"" + model + "\" from ai.models: Groq has shut "
+                    + "this model down. Remove it from config.yml (current free models: "
+                    + String.join(", ", CURRENT_GROQ_DEFAULTS) + ").");
+            } else {
+                kept.add(model);
+            }
+        }
+        if (kept.isEmpty() && !models.isEmpty()) {
+            logger.warning("[ai-companion] every model in ai.models has been shut down by Groq — "
+                + "falling back to " + String.join(", ", CURRENT_GROQ_DEFAULTS) + " until config.yml is updated.");
+            return CURRENT_GROQ_DEFAULTS;
+        }
+        return kept;
     }
 
     public void shutdown() {

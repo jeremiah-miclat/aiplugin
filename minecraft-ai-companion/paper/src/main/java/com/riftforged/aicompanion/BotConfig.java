@@ -30,6 +30,7 @@ public final class BotConfig {
     private final boolean chatStyleNameBold;
     private final String chatStyleMessageColor;
     private final boolean chatStyleMessageBold;
+    private final boolean checkForUpdates;
 
     public BotConfig(FileConfiguration cfg) {
         this.botName = cfg.getString("botName", "mcAi");
@@ -60,6 +61,7 @@ public final class BotConfig {
         this.chatStyleNameBold = cfg.getBoolean("chatStyle.nameBold", true);
         this.chatStyleMessageColor = cfg.getString("chatStyle.messageColor", "white");
         this.chatStyleMessageBold = cfg.getBoolean("chatStyle.messageBold", false);
+        this.checkForUpdates = cfg.getBoolean("checkForUpdates", true);
     }
 
     public String botName() { return botName; }
@@ -85,4 +87,5 @@ public final class BotConfig {
     public boolean chatStyleNameBold() { return chatStyleNameBold; }
     public String chatStyleMessageColor() { return chatStyleMessageColor; }
     public boolean chatStyleMessageBold() { return chatStyleMessageBold; }
+    public boolean checkForUpdates() { return checkForUpdates; }
 }

@@ -39,6 +39,7 @@ public final class ConfigFieldRegistry {
         new ConfigField("itemGiving.maxQuantity", INT, null, "Max quantity for ordinary stackable items."),
         new ConfigField("itemGiving.maxEquipmentQuantity", INT, null, "Max quantity for equipment items."),
         new ConfigField("broadcastReplies", BOOLEAN, null, "Whether bot chat lines broadcast server-wide."),
+        new ConfigField("checkForUpdates", BOOLEAN, null, "Whether to check GitHub for new AI Companion releases and tell admins."),
         new ConfigField("ai.provider", ENUM, List.of("openrouter", "openai-compatible", "anthropic"), "Which AI backend to talk to."),
         new ConfigField("ai.baseUrl", STRING, null, "Base URL for the \"openai-compatible\" provider."),
         new ConfigField("discord.webhookUrl", STRING, null, "Discord webhook URL to mirror bot messages into."),

@@ -2,7 +2,8 @@
 
 Port of `ai-bot-openrouter/watcher.js` (a Node.js sidecar that tailed the PaperMC log and used
 RCON) into native server plugins/mods. Build order: **Paper** (done) → **Fabric** (1.21.11, 26.1,
-26.2 done) → **Forge** (1.21.11, 26.1, 26.2 done) → **NeoForge** (1.21.11, 26.1, 26.2 done). Every
+26.2, 26.3 done) → **Forge** (1.21.11, 26.1, 26.2, 26.3 done) → **NeoForge** (1.21.11, 26.1, 26.2,
+26.3 done). Every
 platform now covers every targeted Minecraft version; see the `fabric-26.1/` section below for why
 the 26.x line looked blocked at first and wasn't.
 
@@ -85,30 +86,36 @@ exist:
 
 ```
 releases/
-  1.0.0/
+  1.1.0/
     paper/
-      ai-companion-paper-1.0.0.jar            <- one jar, spans MC versions
+      ai-companion-paper-1.1.0.jar            <- one jar, spans MC versions
     fabric/
       1.21.11/
-        ai-companion-fabric-1.0.0.jar
+        ai-companion-fabric-1.1.0.jar
       26.1/
-        ai-companion-fabric-1.0.0.jar
+        ai-companion-fabric-1.1.0.jar
       26.2/
-        ai-companion-fabric-1.0.0.jar
+        ai-companion-fabric-1.1.0.jar
+      26.3/
+        ai-companion-fabric-1.1.0.jar
     forge/
       1.21.11/
-        ai-companion-forge-1.0.0.jar
+        ai-companion-forge-1.1.0.jar
       26.1/
-        ai-companion-forge-1.0.0.jar
+        ai-companion-forge-1.1.0.jar
       26.2/
-        ai-companion-forge-1.0.0.jar
+        ai-companion-forge-1.1.0.jar
+      26.3/
+        ai-companion-forge-1.1.0.jar
     neoforge/
       1.21.11/
-        ai-companion-neoforge-1.0.0.jar
+        ai-companion-neoforge-1.1.0.jar
       26.1/
-        ai-companion-neoforge-1.0.0.jar
+        ai-companion-neoforge-1.1.0.jar
       26.2/
-        ai-companion-neoforge-1.0.0.jar
+        ai-companion-neoforge-1.1.0.jar
+      26.3/
+        ai-companion-neoforge-1.1.0.jar
 ```
 
 **Module naming convention `release.sh` reads to build this automatically:**
@@ -126,6 +133,19 @@ releases/
 3. It discovers every module directory matching the naming convention above, builds it, and copies
    the real jar (not a shade plugin's `original-*`/`-shaded.jar` intermediates) into the right
    `releases/<version>/<platform>/[<mc-version>/]` folder.
+4. **Publish a GitHub Release** on `jeremiah-miclat/aiplugin` whose tag is the new version, e.g.
+   `v1.2.0` (the leading `v` is optional), and attach the jars. Since 1.1.0, every install runs
+   an update checker (`UpdateChecker` in `common/`, mirrored in `paper/`) that polls
+   `api.github.com/repos/jeremiah-miclat/aiplugin/releases/latest` at startup and every 12 hours.
+   When that tag is newer than the running version, it logs a console warning and privately tells
+   admins (op level / `aicompanion.notify` on Paper) when they join, with a link to the release.
+   Drafts and pre-releases are ignored, so you can stage a release without announcing it. Admins
+   can opt out with `checkForUpdates: false`. Uploading only to Modrinth won't trigger the notice.
+   Each install learns about a release only through this GitHub tag.
+
+   With CLI: `gh release create v1.2.0 releases/1.2.0/**/*.jar --title "AI Companion 1.2.0" --notes "..."`
+   (jar names repeat across MC versions, so rename them, e.g. `ai-companion-fabric-26.3-1.2.0.jar`,
+   before uploading to one release).
 
 Modules can be at different versions independently (a Paper-only bugfix release doesn't have to
 bump Fabric/Forge) — `release.sh` reads each module's own version, so it files into whichever
@@ -239,6 +259,27 @@ What differs, purely in `gradle.properties`/`fabric.mod.json`:
 Still Java 25, still no Yarn/mappings block (Minecraft has shipped unobfuscated since 26.1 — see
 the `fabric-26.1/` section above), still needs `org.gradle.configuration-cache=false` for the same
 Loom-version reason.
+
+## fabric-26.3/, forge-26.3/, neoforge-26.3/ — Minecraft 26.3 ("Wilderness Bound", released 2026-09-15)
+
+Copies of the matching `-26.2` modules, and all three build clean. One source change was needed.
+26.3 replaced the last `boolean` of `Player.drop(ItemStack, boolean, boolean)` with the new enum
+`net.minecraft.util.Prediction`, and also removed Forge's 2-argument `drop(ItemStack, boolean)`.
+So each `*GameBridge.giveItem` now calls `drop(stack, false, Prediction.SERVER_ONLY)`.
+`SERVER_ONLY` is the old `false`; vanilla's own player throws pass `PREDICTED`.
+
+Every pin was checked against the loader's own metadata and reference template in December 2026:
+
+| Module | Pins | Source |
+|---|---|---|
+| `fabric-26.3` | loader `0.20.1`, Fabric API `0.168.0+26.3`, Loom `1.19-SNAPSHOT`, Gradle `9.8.2` | meta.fabricmc.net, `FabricMC/fabric-example-mod` branch `26.3` |
+| `forge-26.3` | Forge `26.3-66.1.9` (recommended), eventbus-validator `7.0.6`, Gradle `9.7.1` | files.minecraftforge.net promotions, Forge 26.3 MDK |
+| `neoforge-26.3` | NeoForge `26.3.0.119`, ModDevGradle `2.0.149` | maven.neoforged.net, `NeoForgeMDKs/MDK-26.3-ModDevGradle` |
+
+The `minecraft` dependency is a range in all three manifests: `[">=26.3", "<26.4"]` in
+`fabric.mod.json`, `[26.3,26.4)` in `mods.toml` and `neoforge.mods.toml`. A later 26.3.x hotfix
+then loads without a rebuild, which avoids the exact-version problem `fabric-26.1` once hit
+(commit 48757a4). Paper needs no new module, since its one jar already covers 26.3.
 
 ## forge-1.21.11/ — done, builds clean
 

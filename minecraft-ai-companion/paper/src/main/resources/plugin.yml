@@ -14,3 +14,6 @@ permissions:
   aicompanion.reload:
     description: Reload, view, and edit the AI Companion plugin's config.yml (server-info.md and kb/ reload too, but aren't editable via command).
     default: op
+  aicompanion.notify:
+    description: Be told in chat, on join, when a newer AI Companion release is available.
+    default: op

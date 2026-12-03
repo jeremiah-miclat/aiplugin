@@ -16,6 +16,7 @@ import com.riftforged.aicompanion.state.AskQueue;
 import com.riftforged.aicompanion.state.ConversationMemory;
 import com.riftforged.aicompanion.state.RateLimiter;
 import com.riftforged.aicompanion.state.StateStore;
+import com.riftforged.aicompanion.update.UpdateChecker;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -60,6 +61,7 @@ public final class AiCompanionMod implements ModInitializer {
     private AskProcessor askProcessor;
     private FabricGameBridge bridge;
     private Messages messages;
+    private UpdateChecker updateChecker;
 
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "ai-companion-window");
@@ -95,11 +97,15 @@ public final class AiCompanionMod implements ModInitializer {
             if (windowTask != null) windowTask.cancel(false);
             scheduler.shutdownNow();
             if (aiClient != null) aiClient.shutdown();
+            if (updateChecker != null) updateChecker.stop();
             persistState();
         });
 
-        ServerPlayerEvents.JOIN.register(player ->
-            askProcessor.handleJoin(player.getName().getString()));
+        ServerPlayerEvents.JOIN.register(player -> {
+            String name = player.getName().getString();
+            askProcessor.handleJoin(name);
+            if (Commands.hasPermission(Commands.LEVEL_ADMINS).test(player.createCommandSourceStack())) notifyAdminOfUpdate(name);
+        });
 
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
             String text = message.signedContent().trim();
@@ -235,6 +241,7 @@ public final class AiCompanionMod implements ModInitializer {
         }
 
         this.config = new YamlBotConfig(CONFIG_DIR.resolve("config.yml"));
+        configureUpdateChecker();
         if (config.aiApiKey() == null || config.aiApiKey().isBlank()) {
             LOGGER.warning("[ai-companion] ai.apiKey is not set in config.yml — every AI call will "
                 + "fail until an admin fills in a real API key for ai.provider (" + config.aiProvider() + ").");
@@ -261,6 +268,30 @@ public final class AiCompanionMod implements ModInitializer {
 
         LOGGER.info("[ai-companion] (re)loaded — answering \"" + config.askPrefix()
             + "\" questions every " + (config.batchWindowMs() / 1000) + "s");
+    }
+
+    /** Starts/stops the GitHub release check to match config.yml's checkForUpdates — runs on every
+     *  reload, so toggling it with "/aicompanion set checkForUpdates ..." needs no restart. */
+    private void configureUpdateChecker() {
+        if (config.checkForUpdates() && updateChecker == null) {
+            updateChecker = new UpdateChecker(LOGGER, modVersion());
+            updateChecker.start();
+        } else if (!config.checkForUpdates() && updateChecker != null) {
+            updateChecker.stop();
+            updateChecker = null;
+        }
+    }
+
+    /** Privately tells an admin who just joined that a newer release is out (no-op otherwise). */
+    private void notifyAdminOfUpdate(String playerName) {
+        UpdateChecker checker = updateChecker;
+        String notice = checker == null ? null : checker.adminNotice();
+        if (notice != null && bridge != null) bridge.sendPrivate(playerName, notice);
+    }
+
+    private static String modVersion() {
+        return FabricLoader.getInstance().getModContainer("aicompanion")
+            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0");
     }
 
     private void runAskWindow() {

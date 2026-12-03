@@ -35,6 +35,7 @@ public final class YamlBotConfig implements BotSettings {
     private final boolean chatStyleNameBold;
     private final String chatStyleMessageColor;
     private final boolean chatStyleMessageBold;
+    private final boolean checkForUpdates;
 
     public YamlBotConfig(Path configFile) {
         YamlConfig cfg = new YamlConfig(configFile);
@@ -62,6 +63,7 @@ public final class YamlBotConfig implements BotSettings {
         this.chatStyleNameBold = cfg.getBoolean("chatStyle.nameBold", ChatFormat.DEFAULT_NAME_BOLD);
         this.chatStyleMessageColor = cfg.getString("chatStyle.messageColor", ChatFormat.DEFAULT_MESSAGE_COLOR);
         this.chatStyleMessageBold = cfg.getBoolean("chatStyle.messageBold", ChatFormat.DEFAULT_MESSAGE_BOLD);
+        this.checkForUpdates = cfg.getBoolean("checkForUpdates", true);
     }
 
     public String botName() { return botName; }
@@ -87,4 +89,5 @@ public final class YamlBotConfig implements BotSettings {
     public boolean chatStyleNameBold() { return chatStyleNameBold; }
     public String chatStyleMessageColor() { return chatStyleMessageColor; }
     public boolean chatStyleMessageBold() { return chatStyleMessageBold; }
+    public boolean checkForUpdates() { return checkForUpdates; }
 }

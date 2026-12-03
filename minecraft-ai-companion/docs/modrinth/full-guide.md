@@ -14,7 +14,7 @@ the repo and link to it.
 | Forge | `mods/` | `config/aicompanion/config.yml`, `server-info.md`, `kb/` |
 | NeoForge | `mods/` | `config/aicompanion/config.yml`, `server-info.md`, `kb/` |
 
-Pick the jar matching your loader **and** Minecraft version (1.21.11, 26.1, or 26.2 — Paper ships
+Pick the jar matching your loader **and** Minecraft version (1.21.11, 26.1, 26.2, or 26.3 — Paper ships
 one jar that covers all of them). Start the server once to generate the files above, then it won't
 answer anything useful until you fill in two of them: an API key, and your own server info.
 
@@ -36,9 +36,9 @@ ai:
   apiKey: "..."                   # your own free-tier key — never share one across installs
   baseUrl: "https://api.groq.com/openai/v1"
   models:
-    - "groq/compound"
     - "openai/gpt-oss-120b"
     - "openai/gpt-oss-20b"
+    - "qwen/qwen3.8-27b"
 ```
 
 (The config also supports OpenRouter and Anthropic as alternate providers if you'd rather use
@@ -91,6 +91,7 @@ message instead of letting a promised-but-undelivered item slip through.
 | `askCooldownSeconds` | per-player pacing independent of `batchWindowMs` |
 | `maxAskSubparts` | how many distinct requests one message can resolve at once |
 | `broadcastReplies` | `true` = bot replies go to server-wide chat; `false` = console log only |
+| `checkForUpdates` | `true` (default) = check for a newer AI Companion release at startup and every 12h; log it and tell ops on join. `false` = never check |
 
 ## 6. Discord relay (optional)
 

@@ -1,12 +1,12 @@
 # Modrinth publishing kit — AI Companion
 
 Everything needed to satisfy Modrinth's publishing checklist for this project, currently at
-version **1.0.0** (MIT-licensed per the Fabric/Forge/NeoForge manifests). Each item below maps
+version **1.1.0** (MIT-licensed per the Fabric/Forge/NeoForge manifests). Each item below maps
 straight to a box on Modrinth's "Publishing checklist" panel.
 
 | Checklist item | What to do |
 |---|---|
-| ✱ **Upload a version** | Use the already-built jars in `../../releases/1.0.0/<platform>/[<mc-version>/]`. Create one Modrinth version entry per platform build (Modrinth lets one version support multiple loaders/game versions if the jar is identical across them, like Paper's; Fabric/Forge/NeoForge need a separate version entry per Minecraft version since they're separate builds — see the root `README.md`'s Releases section for why). |
+| ✱ **Upload a version** | Use the already-built jars in `../../releases/1.1.0/<platform>/[<mc-version>/]`. Create one Modrinth version entry per platform build (Modrinth lets one version support multiple loaders/game versions if the jar is identical across them, like Paper's; Fabric/Forge/NeoForge need a separate version entry per Minecraft version since they're separate builds — see the root `README.md`'s Releases section for why). |
 | ✱ **Add a description** | Paste [`description.md`](description.md) into the Description field (it's the single combined blob — intro, full setup guide, and Groq API key guide all in one, since Modrinth only takes one paste). Paste [`summary.md`](summary.md) into the short Summary field. |
 | 💡 **Add an icon** | Export [`branding/icon.svg`](branding/icon.svg) to PNG — see [`branding/EXPORT-INSTRUCTIONS.md`](branding/EXPORT-INSTRUCTIONS.md) — and upload it. |
 | 💡 **Feature a gallery image** | Export [`branding/gallery-overview.svg`](branding/gallery-overview.svg) (and optionally [`branding/gallery-platforms.svg`](branding/gallery-platforms.svg) as a second image) the same way, then upload and feature one. |

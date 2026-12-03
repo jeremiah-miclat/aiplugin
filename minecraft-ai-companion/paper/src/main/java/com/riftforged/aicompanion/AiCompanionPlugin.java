@@ -9,6 +9,7 @@ import com.riftforged.aicompanion.state.AskQueue;
 import com.riftforged.aicompanion.state.ConversationMemory;
 import com.riftforged.aicompanion.state.RateLimiter;
 import com.riftforged.aicompanion.state.StateStore;
+import com.riftforged.aicompanion.update.UpdateChecker;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -31,6 +32,7 @@ public final class AiCompanionPlugin extends JavaPlugin {
     private StateStore stateStore;
     private AiClient aiClient;
     private AskProcessor askProcessor;
+    private UpdateChecker updateChecker;
     private int windowTaskId = -1;
 
     @Override
@@ -64,6 +66,9 @@ public final class AiCompanionPlugin extends JavaPlugin {
         if (aiClient != null) {
             aiClient.shutdown();
         }
+        if (updateChecker != null) {
+            updateChecker.stop();
+        }
         persistState();
     }
 
@@ -81,6 +86,7 @@ public final class AiCompanionPlugin extends JavaPlugin {
         ensureKbDirSeeded();
 
         this.config = new BotConfig(getConfig());
+        configureUpdateChecker();
         if (config.aiApiKey() == null || config.aiApiKey().isBlank()) {
             getLogger().warning("[ai-companion] ai.apiKey is not set in config.yml — "
                 + "every AI call will fail until an admin fills in a real API key for ai.provider ("
@@ -110,7 +116,7 @@ public final class AiCompanionPlugin extends JavaPlugin {
         // Listeners hold final references to config/messages/askProcessor, so they can't just be
         // patched in place — drop and re-register them with the freshly built ones.
         HandlerList.unregisterAll(this);
-        getServer().getPluginManager().registerEvents(new JoinListener(this, askProcessor), this);
+        getServer().getPluginManager().registerEvents(new JoinListener(this, askProcessor, this::updateNotice), this);
         getServer().getPluginManager().registerEvents(new AskListener(this, config, messages, askQueue), this);
 
         if (windowTaskId != -1) {
@@ -123,6 +129,24 @@ public final class AiCompanionPlugin extends JavaPlugin {
 
         getLogger().info("[ai-companion] (re)loaded — answering \"" + config.askPrefix()
             + "\" questions every " + (config.batchWindowMs() / 1000) + "s");
+    }
+
+    /** Starts/stops the GitHub release check to match config.yml's checkForUpdates — runs on every
+     *  reload, so toggling it with "/aicompanion set checkForUpdates ..." needs no restart. */
+    private void configureUpdateChecker() {
+        if (config.checkForUpdates() && updateChecker == null) {
+            updateChecker = new UpdateChecker(getLogger(), getPluginMeta().getVersion());
+            updateChecker.start();
+        } else if (!config.checkForUpdates() && updateChecker != null) {
+            updateChecker.stop();
+            updateChecker = null;
+        }
+    }
+
+    /** The "newer release available" line for admins, or null if up to date / checks are off. */
+    public String updateNotice() {
+        UpdateChecker checker = updateChecker;
+        return checker == null ? null : checker.adminNotice();
     }
 
     private void runAskWindow() {

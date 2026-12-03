@@ -35,5 +35,10 @@ posted to a Discord channel via a webhook URL you provide. This is off by defaul
 key, is a credential you supply and control — treat a webhook URL with the same care (don't share
 it, rotate it if it leaks).
 
+**Update check.** At startup and every 12 hours the plugin/mod sends a plain GET request to GitHub's
+public API (`api.github.com/repos/jeremiah-miclat/aiplugin/releases/latest`) to see whether a
+newer version is out. The request carries no server, player or config data. Turn it off with
+`checkForUpdates: false` in `config.yml`.
+
 No player data leaves your server other than the chat text needed to generate a reply, sent
 directly to the AI provider you configured.

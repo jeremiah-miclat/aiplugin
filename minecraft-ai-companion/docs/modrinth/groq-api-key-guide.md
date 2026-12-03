@@ -30,9 +30,9 @@ So: create a free Groq account, don't add a payment method to it, and use only t
      apiKey: "gsk_...paste your key here..."
      baseUrl: "https://api.groq.com/openai/v1"
      models:
-       - "groq/compound"
        - "openai/gpt-oss-120b"
        - "openai/gpt-oss-20b"
+       - "qwen/qwen3.8-27b"
    ```
    (Groq's exact model lineup changes over time — check
    [console.groq.com/docs/models](https://console.groq.com/docs/models) for the current list if
